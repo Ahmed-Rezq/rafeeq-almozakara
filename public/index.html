@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102944">
+  <meta name="description" content="نظّم مذاكرتك يومًا بيوم وتابع إنجازك مع رفيق المذاكرة.">
+  <title>رفيق المذاكرة | منظّم الدراسة</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#daily" aria-label="رفيق المذاكرة، صفحة المتابعة اليومية">
+        <span class="brand-mark" data-icon="book"></span>
+        <span><b>رفيق المذاكرة</b><small>منظّم الدراسة</small></span>
+      </a>
+      <nav class="main-nav" id="main-nav" hidden aria-label="أقسام المنظّم">
+        <a class="nav-link" href="#daily"><span data-icon="calendar"></span> المتابعة اليومية</a>
+        <a class="nav-link" href="#reports"><span data-icon="chart"></span> الإحصائيات</a>
+      </nav>
+      <div class="header-actions">
+        <div class="year"><span data-icon="calendar"></span> <span id="header-date"></span></div>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="الوضع الليلي" aria-pressed="false"><span data-icon="sun"></span><span data-icon="moon"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <h1 id="hero-title">رفيق المذاكرة</h1>
+        <p>خطّط لمذاكرتك وتابع إنجازك يوم بيوم.</p>
+        <div class="companion-bubble">
+          <span class="companion-spark" data-icon="spark"></span>
+          <span id="companion-message" aria-live="polite">أهلًا! اكتب اسمك ونبدأ مذاكرة سوا.</span>
+        </div>
+      </div>
+      <img class="companion" src="assets/study-companion-waist.png" width="896" height="896" alt="شخصية رفيق المذاكرة تلوّح بيدها">
+    </section>
+
+    <section id="profile-gate" class="panel profile-panel" aria-labelledby="profile-title">
+      <div class="panel-heading">
+        <span class="icon-box" data-icon="book"></span>
+        <h2 id="profile-title">ابدأ باسمك</h2>
+      </div>
+      <p id="profile-loading" role="status">جاري فتح ملف المذاكرة…</p>
+      <div id="profile-entry" hidden>
+        <div class="period-switch entry-switch" aria-label="طريقة الدخول">
+          <button id="new-entry" type="button" aria-pressed="true">أول مرة</button>
+          <button id="returning-entry" type="button" aria-pressed="false">عندي كود</button>
+        </div>
+        <form id="profile-form">
+          <label for="visitor-name">اسمك</label>
+          <input id="visitor-name" name="visitor-name" autocomplete="given-name" maxlength="60" placeholder="مثال: أحمد" required>
+          <button class="primary" type="submit">ابدأ المذاكرة</button>
+        </form>
+        <form id="login-form" hidden>
+          <label for="visitor-code">كود الدخول</label>
+          <input id="visitor-code" type="password" name="visitor-code" dir="ltr" autocomplete="off" spellcheck="false" maxlength="116" required>
+          <button class="primary" type="submit">افتح ملف المذاكرة</button>
+        </form>
+        <p id="profile-feedback" role="status"></p>
+      </div>
+    </section>
+
+    <div id="profile-bar" class="panel profile-bar" hidden>
+      <div class="profile-identity"><p>ملف المذاكرة باسم <strong id="active-name"></strong></p><small>رقم الملف <bdi id="active-reference"></bdi></small></div>
+      <div class="profile-options">
+        <details>
+          <summary>تعديل الاسم</summary>
+          <form class="task-form" id="rename-form">
+            <input id="rename-input" maxlength="60" aria-label="الاسم الجديد" required>
+            <button class="primary" type="submit">حفظ</button>
+          </form>
+        </details>
+        <details id="code-panel">
+          <summary>كود الدخول</summary>
+          <p>احفظ كودك الثابت لنفسك عشان تفتح نفس الملف من أي جهاز.</p>
+          <div class="code-actions" id="code-actions" hidden>
+            <input id="issued-code" aria-label="كود الدخول الخاص بيك" dir="ltr" readonly>
+            <button class="quiet" id="copy-code" type="button">نسخ الكود</button>
+          </div>
+          <button class="quiet" id="issue-code" type="button">عرض الكود الثابت</button>
+        </details>
+        <details id="delete-account">
+          <summary>حذف حسابي</summary>
+          <p>ده هيمسح ملف المذاكرة ومهامه من كل الأجهزة. اكتب «حذف» للتأكيد.</p>
+          <form class="task-form" id="delete-account-form">
+            <input id="delete-account-confirm" aria-label="اكتب حذف للتأكيد" autocomplete="off" required>
+            <button class="quiet danger-control" type="submit">حذف نهائي</button>
+          </form>
+        </details>
+      </div>
+    </div>
+    <section id="legacy-panel" class="panel legacy-panel" hidden>
+      <div><strong>عندك مهام من النسخة القديمة</strong><p>لو نقلتها لملفك، هتظهر مع باقي مهامك في لوحة المالك.</p></div>
+      <button class="quiet" id="import-local" type="button">نقل المهام للملف</button>
+    </section>
+
+    <div id="daily-view" hidden>
+      <div class="dashboard">
+        <section class="day-area" aria-labelledby="day-title">
+          <header class="section-head">
+            <div>
+              <h2 id="day-title" tabindex="-1">خطة النهارده</h2>
+              <p id="day-date"></p>
+            </div>
+            <button id="today" class="quiet" type="button"><span data-icon="calendar"></span> النهارده</button>
+          </header>
+
+          <section class="panel worship-panel" aria-labelledby="worship-title">
+            <div class="panel-heading">
+              <span class="icon-box" data-icon="book"></span>
+              <div><h3 id="worship-title">مهام المذاكرة</h3><p>ضيف اللي عايز تذاكره، وعلّم عليه لما تخلّصه.</p></div>
+            </div>
+            <form id="task-form" class="task-form">
+              <input id="task-name" aria-label="اسم المهمة" placeholder="مثال: حلّ تمارين الفصل الأول" maxlength="120" required autocomplete="off">
+              <button type="submit" class="primary"><span data-icon="plus"></span> إضافة مهمة</button>
+            </form>
+            <div class="suggestions" aria-label="مهام مذاكرة مقترحة">
+              <span>إضافة سريعة</span>
+              <button type="button" data-suggestion="مراجعة الدرس">مراجعة الدرس</button>
+              <button type="button" data-suggestion="حلّ تمارين">حلّ تمارين</button>
+              <button type="button" data-suggestion="تلخيص الدرس">تلخيص الدرس</button>
+              <button type="button" data-suggestion="اختبار سريع">اختبار سريع</button>
+            </div>
+            <div class="task-lists">
+              <section aria-labelledby="todo-title">
+                <h4 id="todo-title"><span class="list-mark" data-icon="circle"></span> قيد الإنجاز <span class="count" id="todo-count">٠</span></h4>
+                <ul id="todo-list" class="task-list"></ul>
+                <div id="todo-empty" class="empty"><span data-icon="list"></span><p>مفيش مهام في القائمة</p><small>ضيف أول مهمة من الخانة فوق.</small></div>
+              </section>
+              <section aria-labelledby="done-title">
+                <h4 id="done-title"><span class="list-mark done-mark" data-icon="checked"></span> تمّ الإنجاز <span class="count" id="done-count">٠</span></h4>
+                <ul id="done-list" class="task-list"></ul>
+                <div id="done-empty" class="empty done-empty"><span data-icon="check"></span><p>المهام اللي تخلّصها هتظهر هنا</p></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="panel summary" aria-labelledby="daily-summary-title">
+            <div class="panel-heading"><span class="icon-box" data-icon="chart"></span><div><h3 id="daily-summary-title">ملخّص اليوم</h3><p>بيتحدّث تلقائيًا مع كل مهمة تسجّلها.</p></div></div>
+            <div id="daily-totals" class="metrics"></div>
+          </section>
+        </section>
+
+        <aside class="sidebar" aria-label="تقويم المذاكرة وتقدّم الشهر">
+          <section class="panel calendar-panel" aria-labelledby="calendar-title">
+            <div class="panel-heading"><span class="icon-box gold-box" data-icon="calendar"></span><div><h3 id="calendar-title">تقويم المذاكرة</h3><p>اختار يوم عشان تراجع خطّته.</p></div></div>
+            <div class="calendar-navigation">
+              <button id="prev-month" type="button" aria-label="الشهر السابق">السابق</button>
+              <strong id="calendar-month" aria-live="polite"></strong>
+              <button id="next-month" type="button" aria-label="الشهر التالي">التالي</button>
+            </div>
+            <div class="weekdays" aria-hidden="true"><span>سبت</span><span>أحد</span><span>اثن</span><span>ثلا</span><span>أرب</span><span>خمي</span><span>جمع</span></div>
+            <div class="calendar-grid" id="calendar" aria-label="أيام الشهر"></div>
+            <div class="calendar-legend"><span><i class="legend-selected"></i> اليوم المختار</span><span><i class="legend-completed"></i> فيه إنجاز</span></div>
+          </section>
+          <section class="panel month-panel" aria-labelledby="month-title">
+            <div class="panel-heading"><span class="icon-box" data-icon="chart"></span><div><h3 id="month-title">تقدّم الشهر</h3><p id="month-progress-copy"></p></div></div>
+            <div class="progress-head"><span>نسبة الإنجاز</span><b id="month-percent">٠٪</b></div>
+            <progress id="month-progress" aria-label="نسبة إنجاز مهام الشهر" max="100" value="0"></progress>
+            <a class="report-link" id="month-report-link" href="#reports">إحصائيات الشهر <span data-icon="chart"></span></a>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <section id="reports-view" hidden aria-labelledby="report-title">
+      <header class="section-head report-head"><div><h2 id="report-title" tabindex="-1">إحصائيات المذاكرة</h2><p>شوف أنجزت إيه في اليوم أو الأسبوع أو الشهر اللي تختاره.</p></div></header>
+      <section class="panel report-panel" aria-label="ملخّص الفترة">
+        <div class="report-controls">
+          <div class="period-switch" aria-label="نوع الفترة">
+            <button type="button" data-period="day" aria-pressed="false">يومي</button>
+            <button type="button" data-period="week" aria-pressed="true">أسبوعي</button>
+            <button type="button" data-period="month" aria-pressed="false">شهري</button>
+          </div>
+          <div class="range-picker">
+            <button class="quiet" id="prev-period" type="button" aria-label="الفترة السابقة">السابق</button>
+            <input id="report-date" type="date" aria-label="اختار تاريخ التقرير">
+            <button class="quiet" id="next-period" type="button" aria-label="الفترة التالية">التالي</button>
+          </div>
+        </div>
+        <h3 id="range-title"></h3>
+        <div id="report-totals" class="metrics"></div>
+      </section>
+      <div class="report-grid">
+        <section class="panel report-panel" aria-labelledby="group-title">
+          <div class="panel-heading"><span class="icon-box" data-icon="checked"></span><div><h3 id="group-title">المهام المكتملة</h3><p>عدد المرّات لكل مهمة خلال الفترة.</p></div></div>
+          <ul id="report-groups" class="report-list"></ul>
+        </section>
+        <section class="panel report-panel" aria-labelledby="day-breakdown-title">
+          <div class="panel-heading"><span class="icon-box gold-box" data-icon="calendar"></span><div><h3 id="day-breakdown-title">تفاصيل الأيام</h3><p>اضغط على يوم لمراجعة مهامه.</p></div></div>
+          <ul id="report-days" class="report-list"></ul>
+        </section>
+      </div>
+    </section>
+
+    <footer><span data-icon="book"></span> <span id="footer-study-name">رفيق المذاكرة</span></footer>
+  </main>
+  <div id="feedback" role="status" aria-live="polite"></div>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+

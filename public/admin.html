@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#102944">
+  <title>إدارة رفيق المذاكرة</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell owner-bar">
+      <a class="brand" href="/"><span><b>رفيق المذاكرة</b><small>لوحة المالك</small></span></a>
+      <a class="year" href="/">افتح التطبيق</a>
+    </div>
+  </header>
+  <main class="shell owner-shell">
+    <header class="section-head owner-header">
+      <div><h1>إدارة رفيق المذاكرة</h1><p>شوف مين سجّل اسمه، وراجع مهام المذاكرة اللي كل شخص سجّلها.</p></div>
+      <button id="refresh" class="quiet" type="button">تحديث البيانات</button>
+    </header>
+    <div class="owner-grid">
+      <section class="panel visitor-panel" aria-labelledby="visitors-heading">
+        <div class="section-head"><div><h2 id="visitors-heading">ملفات الزوّار</h2><p id="visitor-count"></p></div></div>
+        <label class="owner-label" for="visitor-search">البحث بالاسم أو رقم الملف</label>
+        <input id="visitor-search" class="owner-input" type="search" autocomplete="off" placeholder="اكتب الاسم أو رقم الملف">
+        <ul id="visitors" class="visitor-list" aria-label="الزوّار"></ul>
+      </section>
+      <section class="panel records-panel" aria-labelledby="tasks-heading">
+        <div class="section-head"><div><h2 id="tasks-heading">مهام المذاكرة</h2><p id="selected-visitor">اختار زائر عشان تشوف مهامه.</p></div></div>
+        <div id="record-data" hidden>
+          <div id="record-totals" class="metrics record-metrics"></div>
+          <div class="date-filter">
+            <label for="task-date">عرض يوم محدد</label>
+            <input id="task-date" class="owner-input" type="date">
+            <button id="clear-date" type="button" class="quiet">كل الأيام</button>
+          </div>
+          <ul id="record-tasks" class="record-list" aria-label="سجل مهام الزائر"></ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel settings-panel" aria-labelledby="settings-heading">
+      <div class="section-head"><div><h2 id="settings-heading">محتوى التطبيق</h2><p>التعديلات بتظهر للزوّار لما يفتحوا رفيق المذاكرة.</p></div></div>
+      <form id="settings" class="settings-form">
+        <div><label for="setting-title">اسم التطبيق</label><input class="owner-input" id="setting-title" maxlength="42" required></div>
+        <div><label for="setting-tagline">الوصف تحت اسم التطبيق</label><input class="owner-input" id="setting-tagline" maxlength="180" required></div>
+        <div><label for="setting-welcome">رسالة الترحيب</label><input class="owner-input" id="setting-welcome" maxlength="180" required></div>
+        <div><label for="setting-progress">رسالة إتمام مهمة</label><input class="owner-input" id="setting-progress" maxlength="180" required></div>
+        <div><label for="setting-complete">رسالة إتمام كل مهام اليوم</label><input class="owner-input" id="setting-complete" maxlength="180" required></div>
+        <div><label for="setting-suggestions">المهام المقترحة</label><textarea class="owner-input" id="setting-suggestions" maxlength="370" rows="4"></textarea></div>
+        <p class="setting-hint">اكتب كل اقتراح في سطر. استخدم <code dir="ltr">{name}</code> جوّه الرسائل لو عايز الشخصية تنادي الزائر باسمه.</p>
+        <button class="primary" type="submit" disabled>حفظ التغييرات</button>
+      </form>
+    </section>
+  </main>
+  <div id="feedback" role="status" aria-live="polite"></div>
+</body>
+</html>
+
